@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Composez votre Équipe - Fantasy Botola</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            --theme-color: #830472;
+            --theme-color-darker: #6a035c;
+            --success-color: #006233;
+            --danger-color: #c1272d;
+            --text-color: #333;
+            --container-bg: #f8f9fa;
+            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url('background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-color);
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .squad-builder-container {
+            background-color: var(--container-bg);
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-in-out;
+            overflow: hidden;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .builder-header {
+            padding: 30px;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .builder-header h2 {
+            margin: 0 0 10px;
+            font-size: 28px;
+        }
+
+        .builder-header p {
+            margin: 0;
+            color: #6c757d;
+        }
+
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .player-list-section {
+            flex: 3;
+            padding: 20px;
+            min-width: 400px;
+            background: #fff;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .player-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .player-table th, .player-table td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+        }
+
+        .player-table thead {
+            background-color: #f1f3f5;
+            position: sticky;
+            top: -20px;
+        }
+
+        .player-table tr.selected-row {
+            background-color: #fdf0fb;
+        }
+        
+        .club-logo {
+            width: 24px;
+            height: 24px;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        
+        .player-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .select-btn, .remove-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #fff;
+            font-weight: 600;
+            font-size: 12px;
+            transition: background-color 0.2s;
+        }
+
+        .select-btn {
+            background-color: var(--success-color);
+        }
+        .select-btn:hover {
+            background-color: #004a27;
+        }
+        
+        .remove-btn {
+            background-color: var(--danger-color);
+        }
+        .remove-btn:hover {
+            background-color: #a52026;
+        }
+
+        .squad-summary-section {
+            flex: 1;
+            padding: 20px;
+            background: #fff;
+            border-left: 1px solid #dee2e6;
+            min-width: 280px;
+        }
+        
+        .summary-box {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            position: sticky;
+            top: 20px;
+        }
+
+        .summary-box h3 {
+            margin-top: 0;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 10px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .summary-item span:first-child {
+            color: #6c757d;
+        }
+        .summary-item span:last-child {
+            font-weight: 700;
+        }
+
+        #status-message {
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-weight: 600;
+            background-color: #e9ecef;
+            color: var(--text-color);
+        }
+        #status-message.ready {
+             background-color: #e6f8f1;
+             color: var(--success-color);
+        }
+
+        .confirm-squad-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--theme-color);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            margin-top: 20px;
+        }
+        
+        .confirm-squad-button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="squad-builder-container">
+        <header class="builder-header">
+            <h2>Composez votre Équipe</h2>
+            <p>Sélectionnez 15 joueurs en respectant votre budget pour la saison.</p>
+        </header>
+
+        <div class="main-content">
+            <section class="player-list-section">
+                <table class="player-table">
+                    <thead>
+                        <tr>
+                            <th>Joueur</th>
+                            <th>Pos.</th>
+                            <th>Prix</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="player-list-body">
+                        </tbody>
+                </table>
+            </section>
+
+            <aside class="squad-summary-section">
+                <div class="summary-box">
+                    <h3>Votre Effectif</h3>
+                    <div class="summary-item">
+                        <span>Joueurs:</span>
+                        <span id="selected-count">0 / 15</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Budget Restant:</span>
+                        <span id="remaining-budget">100,000,000 MAD</span>
+                    </div>
+                    <div id="status-message">Sélectionnez 15 joueurs</div>
+                    <button id="confirmSquadButton" class="confirm-squad-button" disabled>Confirmer l'Équipe</button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const TOTAL_BUDGET = 100000000;
+            const MAX_PLAYERS = 15;
+
+            // --- LISTE DE JOUEURS ÉTENDUE ---
+            const playersData = [
+                { id: 1, name: 'A. Zniti', position: 'G', club: 'Raja CA', price: 6500000, logo: 'raja.png' },
+                { id: 2, name: 'Y. Tagnaouti', position: 'G', club: 'Wydad AC', price: 6000000, logo: 'wc.png' },
+                { id: 3, name: 'R. Hrimat', position: 'M', club: 'AS FAR', price: 8500000, logo: 'far.png' },
+                { id: 4, name: 'Y. Jabrane', position: 'M', club: 'Wydad AC', price: 9000000, logo: 'wc.png' },
+                { id: 5, name: 'B. Sambou', position: 'A', club: 'Wydad AC', price: 7500000, logo: 'wc.png' },
+                { id: 6, name: 'M. Zrida', position: 'M', club: 'Raja CA', price: 7000000, logo: 'raja.png' },
+                { id: 7, name: 'A. El Kaabi', position: 'A', club: 'Wydad AC', price: 10000000, logo: 'wc.png' },
+                { id: 8, name: 'L. Diakité', position: 'A', club: 'AS FAR', price: 9500000, logo: 'far.png' },
+                { id: 9, name: 'A. Ennaffati', position: 'M', club: 'AS FAR', price: 7200000, logo: 'far.png' },
+                { id: 10, name: 'Y. El Fahli', position: 'A', club: 'RS Berkane', price: 8000000, logo: 'rsb.png' },
+                { id: 11, name: 'A. El Oualji', position: 'D', club: 'AS FAR', price: 5500000, logo: 'far.png' },
+                { id: 12, name: 'I. Mokadem', position: 'D', club: 'Raja CA', price: 6000000, logo: 'raja.png' },
+                { id: 13, name: 'H. Guy', position: 'M', club: 'RS Berkane', price: 6800000, logo: 'rsb.png' },
+                { id: 14, name: 'R. Jaadi', position: 'M', club: 'Wydad AC', price: 7800000, logo: 'wc.png' },
+                { id: 15, name: 'A. Bassam', position: 'A', club: 'FUS Rabat', price: 7000000, logo: 'fus.png' },
+                { id: 16, name: 'M. Chibi', position: 'D', club: 'AS FAR', price: 5800000, logo: 'far.png' },
+                { id: 17, name: 'A. El Amloud', position: 'D', club: 'Wydad AC', price: 6200000, logo: 'wc.png' },
+                { id: 18, name: 'M. Nahiri', position: 'D', club: 'Raja CA', price: 6500000, logo: 'raja.png' },
+                { id: 19, name: 'A. Khafifi', position: 'D', club: 'Raja CA', price: 5000000, logo: 'raja.png' },
+                { id: 20, name: 'P. Mpele', position: 'A', club: 'Olympique Safi', price: 6300000, logo: 'ocs.png' },
+                
+                // --- NOUVEAUX JOUEURS AJOUTÉS ---
+                { id: 21, name: 'Y. Attiyat Allah', position: 'D', club: 'Wydad AC', price: 7500000, logo: 'wc.png' },
+                { id: 22, name: 'J. Harkass', position: 'D', club: 'Raja CA', price: 5800000, logo: 'raja.png' },
+                { id: 23, name: 'J. Gnadou', position: 'A', club: 'AS FAR', price: 7800000, logo: 'far.png' },
+                { id: 24, name: 'I. Dayo', position: 'D', club: 'RS Berkane', price: 6800000, logo: 'rsb.png' },
+                { id: 25, name: 'A. El Hassouni', position: 'M', club: 'Wydad AC', price: 8200000, logo: 'wc.png' },
+                { id: 26, name: 'H. El Janati', position: 'M', club: 'Maghreb Fès', price: 6500000, logo: 'mas.png' },
+                { id: 27, name: 'E. M. Benabid', position: 'G', club: 'FUS Rabat', price: 5500000, logo: 'fus.png' },
+                { id: 28, name: 'W. Sabbar', position: 'M', club: 'Olympique Safi', price: 6100000, logo: 'ocs.png' },
+                { id: 29, name: 'A. Nanah', position: 'A', club: 'FUS Rabat', price: 6900000, logo: 'fus.png' },
+                { id: 30, name: 'A. Jabroun', position: 'M', club: 'Ittihad Tanger', price: 6400000, logo: 'irt.png' },
+                { id: 31, name: 'D. Borges', position: 'D', club: 'AS FAR', price: 6200000, logo: 'far.png' },
+                { id: 32, name: 'N. Zerhouni', position: 'A', club: 'Raja CA', price: 6800000, logo: 'raja.png' }
+            ];
+
+            const playerListBody = document.getElementById('player-list-body');
+            const selectedCountSpan = document.getElementById('selected-count');
+            const remainingBudgetSpan = document.getElementById('remaining-budget');
+            const confirmButton = document.getElementById('confirmSquadButton');
+            const statusMessage = document.getElementById('status-message');
+
+            let selectedPlayers = new Map();
+
+            const formatCurrency = (number) => {
+                return new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD', minimumFractionDigits: 0 }).format(number);
+            };
+
+            const updateSummary = () => {
+                const count = selectedPlayers.size;
+                const totalCost = Array.from(selectedPlayers.values()).reduce((sum, player) => sum + player.price, 0);
+                const remainingBudget = TOTAL_BUDGET - totalCost;
+
+                selectedCountSpan.textContent = `${count} / ${MAX_PLAYERS}`;
+                remainingBudgetSpan.textContent = formatCurrency(remainingBudget);
+
+                if (count < MAX_PLAYERS) {
+                    statusMessage.textContent = `Sélectionnez encore ${MAX_PLAYERS - count} joueur(s)`;
+                    statusMessage.classList.remove('ready');
+                } else {
+                    statusMessage.textContent = "Votre équipe est prête !";
+                    statusMessage.classList.add('ready');
+                }
+                
+                confirmButton.disabled = count !== MAX_PLAYERS;
+            };
+
+            const handlePlayerAction = (event) => {
+                const button = event.target;
+                const row = button.closest('tr');
+                const playerId = parseInt(row.dataset.playerId);
+                const player = playersData.find(p => p.id === playerId);
+
+                if (selectedPlayers.has(playerId)) {
+                    selectedPlayers.delete(playerId);
+                    button.textContent = 'Choisir';
+                    button.className = 'select-btn';
+                    row.classList.remove('selected-row');
+                } else {
+                    if (selectedPlayers.size >= MAX_PLAYERS) {
+                        alert(`Vous ne pouvez sélectionner que ${MAX_PLAYERS} joueurs.`);
+                        return;
+                    }
+                    
+                    const totalCost = Array.from(selectedPlayers.values()).reduce((sum, p) => sum + p.price, 0);
+                    const remainingBudget = TOTAL_BUDGET - totalCost;
+                    
+                    if (player.price > remainingBudget) {
+                        alert("Budget insuffisant pour acheter ce joueur !");
+                        return;
+                    }
+
+                    selectedPlayers.set(playerId, player);
+                    button.textContent = 'Retirer';
+                    button.className = 'remove-btn';
+                    row.classList.add('selected-row');
+                }
+                updateSummary();
+            };
+
+            const populatePlayerList = () => {
+                playersData.forEach(player => {
+                    const row = document.createElement('tr');
+                    row.dataset.playerId = player.id;
+                    row.innerHTML = `
+                        <td>
+                            <div class="player-info">
+                                <img src="logos/${player.logo}" alt="${player.club}" class="club-logo">
+                                <span>${player.name}</span>
+                            </div>
+                        </td>
+                        <td>${player.position}</td>
+                        <td>${formatCurrency(player.price)}</td>
+                        <td><button class="select-btn">Choisir</button></td>
+                    `;
+                    row.querySelector('button').addEventListener('click', handlePlayerAction);
+                    playerListBody.appendChild(row);
+                });
+            };
+
+            // --- INITIALISATION ---
+            populatePlayerList();
+            remainingBudgetSpan.textContent = formatCurrency(TOTAL_BUDGET);
+
+            confirmButton.addEventListener('click', () => {
+                if (selectedPlayers.size === MAX_PLAYERS) {
+                    alert(`Équipe confirmée avec succès !`);
+                    window.location.href = 'dash.html';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

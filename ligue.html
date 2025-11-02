@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ligues & Classements - Fantasy Botola</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            --theme-color: #830472;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --background-color: #f4f6f9;
+            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --header-bg: #f8f9fa; /* Fond légèrement différent pour le résumé */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url('background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .leagues-container {
+            max-width: 1000px; /* Un peu moins large que les transferts */
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; } to { opacity: 1; }
+        }
+
+        nav {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+            padding: 10px 0;
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            margin: 0; padding: 0;
+        }
+        nav ul li a {
+            display: block;
+            padding: 15px 25px;
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 600;
+            border-radius: 8px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        nav ul li a.active, nav ul li a:hover {
+            background-color: var(--theme-color);
+            color: #fff;
+        }
+
+        .user-summary-card {
+            background-color: var(--header-bg);
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .user-summary-card h2 {
+             margin: 0 0 15px 0;
+             font-size: 24px;
+        }
+         .user-summary-details {
+             display: flex;
+             justify-content: space-around;
+             align-items: center;
+         }
+        .summary-item {
+            text-align: center;
+        }
+        .summary-item strong {
+            display: block;
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 5px;
+        }
+        .summary-item span {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--theme-color);
+        }
+         .summary-item span.rank { /* Style différent pour le rang */
+            color: #555;
+         }
+         .summary-item span.rank sup { /* Pour "er", "ème" */
+            font-size: 16px;
+            font-weight: normal;
+         }
+
+
+        .league-table-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            overflow-x: auto; /* Permet le défilement horizontal si tableau trop large */
+        }
+        .league-table-card h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .league-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .league-table th, .league-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .league-table thead th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            position: sticky; /* En-tête fixe si scroll vertical */
+            top: 0;
+        }
+        .league-table tbody tr:hover {
+            background-color: #fdf0fb; /* Surlignage au survol */
+        }
+        .league-table td:first-child, .league-table th:first-child {
+            text-align: center; /* Centrer la colonne Rang */
+            width: 60px;
+        }
+         .league-table td:last-child, .league-table th:last-child {
+             font-weight: 700; /* Mettre les points en gras */
+             text-align: right;
+             width: 100px;
+         }
+         
+         /* Style pour mettre en évidence la ligne de l'utilisateur (optionnel) */
+         .league-table tbody tr.current-user {
+             background-color: #fff3fd;
+             font-weight: 600;
+             border-left: 4px solid var(--theme-color);
+         }
+
+    </style>
+</head>
+<body>
+
+    <div class="leagues-container">
+
+        <nav>
+            <ul>
+                <li><a href="dash.html"><i class="fas fa-users"></i> Mon Équipe</a></li>
+                <li><a href="trans.html"><i class="fas fa-exchange-alt"></i> Transferts</a></li>
+                <li><a href="#" class="active"><i class="fas fa-trophy"></i> Ligues</a></li>
+            </ul>
+        </nav>
+
+        <div class="user-summary-card">
+             <h2>Votre Performance Globale</h2>
+             <div class="user-summary-details">
+                 <div class="summary-item">
+                     <strong>Rang Général</strong>
+                     <span class="rank" id="user-rank">--</span>
+                 </div>
+                 <div class="summary-item">
+                     <strong>Total Points</strong>
+                     <span id="user-total-points">-- pts</span>
+                 </div>
+             </div>
+        </div>
+
+        <div class="league-table-card">
+            <h3>Classement Général</h3>
+            <table class="league-table">
+                <thead>
+                    <tr>
+                        <th>Rang</th>
+                        <th>Équipe</th>
+                        <th>Manager</th>
+                        <th>Points</th>
+                    </tr>
+                </thead>
+                <tbody id="league-ranking-body">
+                    </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- DONNÉES D'EXEMPLE ---
+            // Dans une vraie application, ces données viendraient du serveur
+            const currentUser = {
+                teamName: "Mon Équipe Fantastique",
+                managerName: "Vous", // Ou le nom d'utilisateur réel
+                totalPoints: 1254,
+                rank: 15 // Exemple de rang
+            };
+
+            const leagueRankingData = [
+                { rank: 1, teamName: "Les Lions Indomptables", managerName: "Manager_Ali", points: 1480 },
+                { rank: 2, teamName: "Atlas Warriors", managerName: "FatimaZ", points: 1455 },
+                { rank: 3, teamName: "Casablanca FC", managerName: "Youssef_RMA", points: 1421 },
+                // ... autres joueurs ...
+                { rank: 14, teamName: "Botola Dreamers", managerName: "Ahmed_K", points: 1260 },
+                currentUser, // Insérer l'utilisateur actuel dans le classement
+                { rank: 16, teamName: "Rabat Raiders", managerName: "Leila_F", points: 1240 },
+                { rank: 17, teamName: "Marrakech Stars", managerName: "Omar_B", points: 1215 },
+                // ... autres joueurs jusqu'à ~20-30 pour l'exemple
+                 { rank: 18, teamName: "Tanger Titans", managerName: "Sofia_T", points: 1198 },
+                 { rank: 19, teamName: "Agadir Aces", managerName: "Karim_M", points: 1175 },
+                 { rank: 20, teamName: "Fes Phantoms", managerName: "Nadia_C", points: 1150 }
+            ];
+            // --- FIN DONNÉES D'EXEMPLE ---
+
+
+            // Éléments du DOM pour le résumé utilisateur
+            const userRankEl = document.getElementById('user-rank');
+            const userTotalPointsEl = document.getElementById('user-total-points');
+
+            // Éléments du DOM pour le tableau
+            const leagueRankingBody = document.getElementById('league-ranking-body');
+
+            // Fonction pour formater le rang (1er, 2ème, etc.)
+            function formatRank(rank) {
+                if (rank === 1) return '1<sup>er</sup>';
+                return `${rank}<sup>ème</sup>`;
+            }
+
+            // Afficher le résumé de l'utilisateur
+            userRankEl.innerHTML = formatRank(currentUser.rank); // Utiliser innerHTML pour le <sup>
+            userTotalPointsEl.textContent = `${currentUser.totalPoints} pts`;
+
+            // Remplir le tableau de classement
+            leagueRankingData.sort((a, b) => a.rank - b.rank); // S'assurer que c'est trié par rang
+            
+            leagueRankingData.forEach(entry => {
+                const row = document.createElement('tr');
+                
+                // Ajouter une classe spéciale si c'est l'utilisateur actuel
+                if (entry.managerName === currentUser.managerName) {
+                    row.classList.add('current-user');
+                }
+                
+                row.innerHTML = `
+                    <td>${entry.rank}</td>
+                    <td>${entry.teamName}</td>
+                    <td>${entry.managerName}</td>
+                    <td>${entry.points} pts</td>
+                `;
+                leagueRankingBody.appendChild(row);
+            });
+
+        });
+    </script>
+</body>
+</html>

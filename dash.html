@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Équipe - Fantasy Botola</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            --theme-color: #830472;
+            --pitch-bg: #006430;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url('background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; } to { opacity: 1; }
+        }
+
+        header {
+            background-color: var(--card-bg);
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        header .team-info h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        header .team-info p {
+            margin: 5px 0 0;
+            color: #777;
+        }
+        
+        nav {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+            padding: 10px 0;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            margin: 0;
+            padding: 0;
+        }
+        
+        nav ul li a {
+            display: block;
+            padding: 15px 25px;
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 600;
+            border-radius: 8px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        nav ul li a.active, nav ul li a:hover {
+            background-color: var(--theme-color);
+            color: #fff;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .pitch-container {
+            flex: 3;
+            background-image: url('pitch.svg'); /* VOTRE IMAGE DE TERRAIN */
+            background-color: var(--pitch-bg);
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+        }
+
+        .pitch-line {
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .player-slot {
+            text-align: center;
+            color: white;
+            width: 80px;
+        }
+
+        .player-slot .jersey {
+            width: 50px;
+            height: 50px;
+            background-image: url('maillot.png'); /* VOTRE MAILLOT GÉNÉRIQUE */
+            background-size: contain;
+            background-repeat: no-repeat;
+            margin: 0 auto 5px;
+            position: relative;
+        }
+        
+        .player-slot .player-name {
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        /* C'EST ICI QU'ON AFFICHE LES POINTS */
+        .player-slot .player-points {
+            font-size: 14px;
+            font-weight: bold;
+            color: #ffdd00; /* Jaune pour les points */
+            margin-top: 4px;
+        }
+
+
+        .sidebar {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+        }
+        
+        .card h3 {
+            margin-top: 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .bench-player {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .bench-player:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .bench-player img {
+            width: 30px;
+            height: 30px;
+            margin-right: 10px;
+        }
+        
+        .bench-player .info {
+            flex-grow: 1;
+        }
+        .bench-player .info strong {
+            display: block;
+        }
+        .bench-player .info span {
+            font-size: 12px;
+            color: #777;
+        }
+        .bench-player .points {
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        .points-summary .summary-item {
+             display: flex;
+             justify-content: space-between;
+             font-size: 16px;
+             padding: 10px 0;
+        }
+        .points-summary .summary-item.total {
+            font-weight: 700;
+            font-size: 18px;
+            border-top: 2px solid #eee;
+            margin-top: 10px;
+            color: var(--theme-color);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <header>
+            <div class="team-info">
+                <h1>Mon Équipe</h1>
+                <p>Tableau de bord - Semaine 1</p>
+            </div>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="#" class="active"><i class="fas fa-users"></i> Mon Équipe</a></li>
+                <li><a href="trans.html"><i class="fas fa-exchange-alt"></i> Transferts</a></li>
+                <li><a href="ligue.html"><i class="fas fa-trophy"></i> Ligues</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            
+            <div class="pitch-container">
+                <div class="pitch-line" id="forwards">
+                    </div>
+                <div class="pitch-line" id="midfielders">
+                    </div>
+                <div class="pitch-line" id="defenders">
+                    </div>
+                <div class="pitch-line" id="goalkeeper">
+                    </div>
+            </div>
+
+            <aside class="sidebar">
+                <div class="card points-summary">
+                    <h3>Points de la Journée</h3>
+                    <div class="summary-item total">
+                        <span>Total (Titulaires):</span>
+                        <span id="total-points">0 pts</span>
+                    </div>
+                </div>
+
+                <div class="card bench">
+                    <h3><i class="fas fa-couch"></i> Banc des remplaçants</h3>
+                    <div id="bench-list">
+                        </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+           
+            let starters = JSON.parse(localStorage.getItem('myStarters')) || [];
+            let subs = JSON.parse(localStorage.getItem('mySubs')) || [];
+
+            
+            if (starters.length === 0 || subs.length === 0) {
+                console.warn("Données non trouvées. Utilisation de données d'exemple.");
+                starters = [
+                    { id: 7, name: 'El Kaabi', position: 'A', club: 'Wydad AC', logo: 'wc.png', points: 9 },
+                    { id: 8, name: 'Diakité', position: 'A', club: 'AS FAR', logo: 'far.png', points: 2 },
+                    { id: 3, name: 'Hrimat', position: 'M', club: 'AS FAR', logo: 'far.png', points: 10 },
+                    { id: 4, name: 'Jabrane', position: 'M', club: 'Wydad AC', logo: 'wc.png', points: 5 },
+                    { id: 6, name: 'Zrida', position: 'M', club: 'Raja CA', logo: 'raja.png', points: 3 },
+                    { id: 14, name: 'Jaadi', position: 'M', club: 'Wydad AC', logo: 'wc.png', points: 3 },
+                    { id: 12, name: 'Mokadem', position: 'D', club: 'Raja CA', logo: 'raja.png', points: 6 },
+                    { id: 16, name: 'Chibi', position: 'D', club: 'AS FAR', logo: 'far.png', points: 2 },
+                    { id: 17, name: 'El Amloud', position: 'D', club: 'Wydad AC', logo: 'wc.png', points: 7 },
+                    { id: 18, name: 'Nahiri', position: 'D', club: 'Raja CA', logo: 'raja.png', points: 1 },
+                    { id: 1, name: 'Zniti', position: 'G', club: 'Raja CA', logo: 'raja.png', points: 8 }
+                ];
+                subs = [
+                    { id: 2, name: 'Tagnaouti', position: 'G', club: 'Wydad AC', logo: 'rsb.png', points: 0 },
+                    { id: 10, name: 'El Fahli', position: 'A', club: 'RS Berkane', logo: 'rsb.png', points: 0 },
+                    { id: 11, name: 'El Oualji', position: 'D', club: 'AS FAR', logo: 'far.png', points: 0 },
+                    { id: 9, name: 'Ennaffati', position: 'M', club: 'AS FAR', logo: 'far.png', points: 0 }
+                ];
+            }
+            
+           
+            const gkContainer = document.getElementById('goalkeeper');
+            const defContainer = document.getElementById('defenders');
+            const midContainer = document.getElementById('midfielders');
+            const fwdContainer = document.getElementById('forwards');
+            const benchList = document.getElementById('bench-list');
+            const totalPointsEl = document.getElementById('total-points');
+            
+            let totalPoints = 0;
+
+            // 4. FONCTION POUR CRÉER UN JOUEUR SUR LE TERRAIN
+            function createPitchPlayer(player) {
+                // Donner des points aléatoires si 0 (juste pour l'exemple)
+                if (player.points === undefined) {
+                    player.points = Math.floor(Math.random() * 15);
+                }
+                
+                totalPoints += player.points; // Ajouter les points au total
+                
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'player-slot';
+                playerDiv.innerHTML = `
+                    <div class="jersey"></div>
+                    <div class="player-name">${player.name}</div>
+                    <div class="player-points">${player.points} pts</div>
+                `;
+                return playerDiv;
+            }
+
+            // 5. FONCTION POUR CRÉER UN JOUEUR SUR LE BANC
+            function createBenchPlayer(player) {
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'bench-player';
+                playerDiv.innerHTML = `
+                    <img src="logos/${player.logo}" alt="${player.club}">
+                    <div class="info">
+                        <strong>${player.name}</strong>
+                        <span>(${player.position}) - ${player.club}</span>
+                    </div>
+                    <span class="points">${player.points || 0} pts</span>
+                `;
+                return playerDiv;
+            }
+
+            // 6. PLACER LES TITULAIRES SUR LE TERRAIN
+            starters.forEach(player => {
+                const playerElement = createPitchPlayer(player);
+                switch(player.position) {
+                    case 'G':
+                        gkContainer.appendChild(playerElement);
+                        break;
+                    case 'D':
+                        defContainer.appendChild(playerElement);
+                        break;
+                    case 'M':
+                        midContainer.appendChild(playerElement);
+                        break;
+                    case 'A':
+                        fwdContainer.appendChild(playerElement);
+                        break;
+                }
+            });
+
+            // 7. PLACER LES REMPLAÇANTS SUR LE BANC
+            subs.forEach(player => {
+                const playerElement = createBenchPlayer(player);
+                benchList.appendChild(playerElement);
+            });
+            
+            // 8. METTRE À JOUR LE TOTAL DES POINTS
+            totalPointsEl.textContent = `${totalPoints} pts`;
+
+        });
+    </script>
+</body>
+</html>

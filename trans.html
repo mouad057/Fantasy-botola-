@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transferts - Fantasy Botola</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            --theme-color: #830472;
+            --success-color: #006233;
+            --danger-color: #c1272d;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --background-color: #f4f6f9;
+            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url('background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .transfer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; } to { opacity: 1; }
+        }
+
+        nav {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+            padding: 10px 0;
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            margin: 0; padding: 0;
+        }
+        nav ul li a {
+            display: block;
+            padding: 15px 25px;
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 600;
+            border-radius: 8px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        nav ul li a.active, nav ul li a:hover {
+            background-color: var(--theme-color);
+            color: #fff;
+        }
+
+        .transfer-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr; /* Colonne équipe plus petite, colonne marché plus grande */
+            grid-template-rows: auto 1fr; /* Ligne résumé auto, ligne listes prend le reste */
+            gap: 20px;
+        }
+
+        .summary-card {
+            grid-column: 1 / -1; /* S'étend sur toutes les colonnes */
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap; /* Permet le retour à la ligne sur petits écrans */
+        }
+        .summary-item {
+            text-align: center;
+            padding: 10px 20px;
+        }
+        .summary-item strong {
+            display: block;
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 5px;
+        }
+        .summary-item span {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .summary-item #sell-player-name,
+        .summary-item #buy-player-name {
+            color: #555;
+            font-size: 16px;
+            display: inline-block; /* Pour éviter trop de largeur */
+            max-width: 150px; /* Limiter la largeur */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis; /* Ajoute ... si trop long */
+            vertical-align: bottom; /* Aligne avec le texte */
+        }
+        .summary-item .confirm-transfer-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--theme-color);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .summary-item .confirm-transfer-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .column {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            height: 70vh; /* Hauteur fixe pour permettre le scroll */
+            display: flex;
+            flex-direction: column;
+        }
+        .column h2 {
+            margin-top: 0;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+            text-align: center; /* Centrer les titres */
+        }
+
+        .player-list-scroll {
+            overflow-y: auto; /* Permet le défilement vertical */
+            flex-grow: 1; /* Prend l'espace restant */
+        }
+
+        .market-filters {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .market-filters button {
+            padding: 8px 15px;
+            border: 2px solid #ddd;
+            background-color: #f9f9f9;
+            border-radius: 6px;
+            margin: 0 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s, color 0.2s; /* Ajout transition */
+        }
+        .market-filters button.active {
+            background-color: var(--theme-color);
+            color: white;
+            border-color: var(--theme-color);
+        }
+
+        .player-card {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 2px solid #eee;
+            transition: all 0.2s ease;
+        }
+        .player-card img {
+            width: 30px; /* Taille logo */
+            height: 30px;
+            margin-right: 10px;
+            object-fit: contain; /* Assure que le logo ne soit pas déformé */
+        }
+        .player-card .info {
+            flex-grow: 1; /* Prend l'espace disponible */
+            overflow: hidden; /* Empêche le texte de déborder */
+        }
+        .player-card .info strong {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis; /* Ajoute ... si nom trop long */
+        }
+        .player-card .info span {
+            font-size: 12px;
+            color: #777;
+        }
+        .player-card .price {
+            font-weight: 700;
+            margin-right: 15px;
+            white-space: nowrap; /* Empêche le prix de passer à la ligne */
+        }
+        .player-card .pos {
+            font-weight: 700;
+            width: 30px;
+            text-align: center;
+            margin-right: 10px;
+        }
+        
+        .player-card .sell-btn, .player-card .buy-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #fff;
+            font-weight: 600;
+            font-size: 12px;
+            white-space: nowrap; /* Empêche le texte du bouton de passer à la ligne */
+        }
+        .player-card .sell-btn { background-color: var(--danger-color); }
+        .player-card .buy-btn { background-color: var(--success-color); }
+        .player-card .buy-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Styles de sélection */
+        .player-card.selected-sell {
+            border-color: var(--danger-color);
+            box-shadow: 0 0 10px rgba(193, 39, 45, 0.3);
+        }
+        .player-card.selected-buy {
+            border-color: var(--success-color);
+            box-shadow: 0 0 10px rgba(0, 98, 51, 0.3);
+        }
+        
+        /* Style pour les joueurs possédés sur le marché */
+        .player-card .buy-btn[disabled] {
+             background-color: #aaa; /* Gris pour possédé */
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="transfer-container">
+
+        <nav>
+            <ul>
+                <li><a href="dash.html"><i class="fas fa-users"></i> Mon Équipe</a></li>
+                <li><a href="#" class="active"><i class="fas fa-exchange-alt"></i> Transferts</a></li>
+                <li><a href="ligue.html"><i class="fas fa-trophy"></i> Ligues</a></li>
+            </ul>
+        </nav>
+
+        <div class="summary-card">
+            <div class="summary-item">
+                <strong>Solde en Banque</strong>
+                <span id="bank-balance">0.0 MAD</span>
+            </div>
+            <div class="summary-item">
+                <strong>Joueur à Vendre</strong>
+                <span id="sell-player-name">--</span>
+            </div>
+            <div class="summary-item">
+                <strong>Joueur à Acheter</strong>
+                <span id="buy-player-name">--</span>
+            </div>
+            <div class="summary-item">
+                <button class="confirm-transfer-btn" id="confirmButton" disabled>Confirmer Transfert</button>
+            </div>
+        </div>
+
+        <div class="transfer-layout">
+            <div class="column" id="my-team-column">
+                <h2><i class="fas fa-shield-alt"></i> Mon Équipe (15)</h2>
+                <div class="player-list-scroll" id="my-team-list">
+                    </div>
+            </div>
+
+            <div class="column" id="market-column">
+                <h2><i class="fas fa-store"></i> Marché des Transferts</h2>
+                <div class="market-filters" id="market-filters">
+                    <button class="active" data-filter="Tous">Tous</button>
+                    <button data-filter="G">G</button>
+                    <button data-filter="D">D</button>
+                    <button data-filter="M">M</button>
+                    <button data-filter="A">A</button>
+                </div>
+                <div class="player-list-scroll" id="market-list">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 1. DONNÉES GLOBALES ET JOUEURS ---
+            
+            // La liste complète de tous les joueurs disponibles
+            const allPlayersData = [
+                { id: 1, name: 'A. Zniti', position: 'G', club: 'Raja CA', price: 6500000, logo: 'raja.png' },
+                { id: 2, name: 'Y. Tagnaouti', position: 'G', club: 'Wydad AC', price: 6000000, logo: 'wc.png' },
+                { id: 3, name: 'R. Hrimat', position: 'M', club: 'AS FAR', price: 8500000, logo: 'far.png' },
+                { id: 4, name: 'Y. Jabrane', position: 'M', club: 'Wydad AC', price: 9000000, logo: 'wc.png' },
+                { id: 5, name: 'B. Sambou', position: 'A', club: 'Wydad AC', price: 7500000, logo: 'wc.png' },
+                { id: 6, name: 'M. Zrida', position: 'M', club: 'Raja CA', price: 7000000, logo: 'raja.png' },
+                { id: 7, name: 'A. El Kaabi', position: 'A', club: 'Wydad AC', price: 10000000, logo: 'wc.png' },
+                { id: 8, name: 'L. Diakité', position: 'A', club: 'AS FAR', price: 9500000, logo: 'far.png' },
+                { id: 9, name: 'A. Ennaffati', position: 'M', club: 'AS FAR', price: 7200000, logo: 'far.png' },
+                { id: 10, name: 'Y. El Fahli', position: 'A', club: 'RS Berkane', price: 8000000, logo: 'rsb.png' },
+                { id: 11, name: 'A. El Oualji', position: 'D', club: 'AS FAR', price: 5500000, logo: 'far.png' },
+                { id: 12, name: 'I. Mokadem', position: 'D', club: 'Raja CA', price: 6000000, logo: 'raja.png' },
+                { id: 13, name: 'H. Guy', position: 'M', club: 'RS Berkane', price: 6800000, logo: 'rsb.png' },
+                { id: 14, name: 'R. Jaadi', position: 'M', club: 'Wydad AC', price: 7800000, logo: 'wc.png' },
+                { id: 15, name: 'A. Bassam', position: 'A', club: 'FUS Rabat', price: 7000000, logo: 'fus.png' },
+                { id: 16, name: 'M. Chibi', position: 'D', club: 'AS FAR', price: 5800000, logo: 'far.png' },
+                { id: 17, name: 'A. El Amloud', position: 'D', club: 'Wydad AC', price: 6200000, logo: 'wc.png' },
+                { id: 18, name: 'M. Nahiri', position: 'D', club: 'Raja CA', price: 6500000, logo: 'raja.png' },
+                { id: 19, name: 'A. Khafifi', position: 'D', club: 'Raja CA', price: 5000000, logo: 'raja.png' },
+                { id: 20, name: 'P. Mpele', position: 'A', club: 'Olympique Safi', price: 6300000, logo: 'ocs.png' },
+                { id: 21, name: 'Y. Attiyat Allah', position: 'D', club: 'Wydad AC', price: 7500000, logo: 'wc.png' },
+                { id: 22, name: 'J. Harkass', position: 'D', club: 'Raja CA', price: 5800000, logo: 'raja.png' },
+                { id: 23, name: 'J. Gnadou', position: 'A', club: 'AS FAR', price: 7800000, logo: 'far.png' },
+                { id: 24, name: 'I. Dayo', position: 'D', club: 'RS Berkane', price: 6800000, logo: 'rsb.png' },
+                { id: 25, name: 'A. El Hassouni', position: 'M', club: 'Wydad AC', price: 8200000, logo: 'wc.png' },
+                { id: 26, name: 'H. El Janati', position: 'M', club: 'Maghreb Fès', price: 6500000, logo: 'mas.png' },
+                { id: 27, name: 'E. M. Benabid', position: 'G', club: 'FUS Rabat', price: 5500000, logo: 'fus.png' },
+                { id: 28, name: 'W. Sabbar', position: 'M', club: 'Olympique Safi', price: 6100000, logo: 'ocs.png' },
+                { id: 29, name: 'A. Nanah', position: 'A', club: 'FUS Rabat', price: 6900000, logo: 'fus.png' },
+                { id: 30, name: 'A. Jabroun', position: 'M', club: 'Ittihad Tanger', price: 6400000, logo: 'irt.png' },
+                { id: 31, name: 'D. Borges', position: 'D', club: 'AS FAR', price: 6200000, logo: 'far.png' },
+                { id: 32, name: 'N. Zerhouni', position: 'A', club: 'Raja CA', price: 6800000, logo: 'raja.png' }
+            ];
+
+            // Éléments du DOM
+            const myTeamListEl = document.getElementById('my-team-list');
+            const marketListEl = document.getElementById('market-list');
+            const balanceEl = document.getElementById('bank-balance');
+            const sellPlayerEl = document.getElementById('sell-player-name');
+            const buyPlayerEl = document.getElementById('buy-player-name');
+            const confirmButton = document.getElementById('confirmButton');
+            const filterButtons = document.querySelectorAll('#market-filters button');
+
+            // Données de l'utilisateur (chargées depuis localStorage)
+            let myStarters = JSON.parse(localStorage.getItem('myStarters')) || [];
+            let mySubs = JSON.parse(localStorage.getItem('mySubs')) || [];
+            let mySquad = myStarters.concat(mySubs); // L'équipe complète
+            let myBudget = JSON.parse(localStorage.getItem('myBudget')) || 0;
+
+            // État du transfert
+            let playerToSell = null;
+            let playerToBuy = null;
+            
+            // Formatage de la devise
+            const formatCurrency = (number) => new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD', minimumFractionDigits: 0 }).format(number);
+
+            // --- 2. FONCTIONS DE RENDU ---
+
+            // Affiche la liste "Mon Équipe"
+            function renderMyTeam() {
+                myTeamListEl.innerHTML = ''; // Vider la liste
+                if (mySquad.length === 0) { // Gérer le cas où l'équipe n'est pas chargée
+                   myTeamListEl.innerHTML = '<p style="text-align:center; color:#777;">Équipe non trouvée. Veuillez d\'abord composer votre équipe.</p>';
+                   return;
+                }
+                mySquad.forEach(player => {
+                    const card = createPlayerCard(player, 'sell');
+                    myTeamListEl.appendChild(card);
+                });
+            }
+
+            // Affiche la liste "Marché des Transferts"
+            function renderMarket(positionFilter = 'Tous') {
+                marketListEl.innerHTML = ''; // Vider la liste
+                
+                // Filtrer les joueurs
+                const filteredPlayers = allPlayersData.filter(player => {
+                    // Ne pas afficher les joueurs déjà possédés (sauf s'ils sont sélectionnés pour vente)
+                    const isOwned = mySquad.some(p => p.id === player.id);
+                    if (isOwned && (!playerToSell || playerToSell.id !== player.id)) {
+                        return false;
+                    }
+                    // Appliquer le filtre de position
+                    return positionFilter === 'Tous' || player.position === positionFilter;
+                });
+
+                filteredPlayers.forEach(player => {
+                    const card = createPlayerCard(player, 'buy');
+                    marketListEl.appendChild(card);
+                });
+            }
+
+            // Crée une carte de joueur (pour l'une ou l'autre liste)
+            function createPlayerCard(player, type) {
+                const card = document.createElement('div');
+                card.className = 'player-card';
+                card.dataset.playerId = player.id;
+                
+                const btnHtml = type === 'sell'
+                    ? `<button class="sell-btn">Vendre</button>`
+                    : `<button class="buy-btn">Acheter</button>`;
+                
+                card.innerHTML = `
+                    <img src="logos/${player.logo}" alt="${player.club}">
+                    <span class="pos">${player.position}</span>
+                    <div class="info">
+                        <strong>${player.name}</strong>
+                        <span>${player.club}</span>
+                    </div>
+                    <span class="price">${formatCurrency(player.price)}</span>
+                    ${btnHtml}
+                `;
+
+                // Ajouter l'écouteur d'événement au bouton
+                if (type === 'sell') {
+                    card.querySelector('.sell-btn').addEventListener('click', (e) => {
+                        e.stopPropagation(); // Empêche le clic de se propager à la carte
+                        handleSellClick(player, card);
+                    });
+                } else {
+                    card.querySelector('.buy-btn').addEventListener('click', (e) => {
+                         e.stopPropagation();
+                        handleBuyClick(player, card);
+                    });
+                }
+                
+                // Ajouter la logique de sélection visuelle si nécessaire
+                if (playerToSell && playerToSell.id === player.id) card.classList.add('selected-sell');
+                if (playerToBuy && playerToBuy.id === player.id) card.classList.add('selected-buy');
+                
+                return card;
+            }
+
+            // --- 3. LOGIQUE DE TRANSFERT ---
+
+            function handleSellClick(player, card) {
+                // Si on re-clique sur le joueur à vendre, on le désélectionne
+                if (playerToSell && playerToSell.id === player.id) {
+                    playerToSell = null;
+                    card.classList.remove('selected-sell');
+                } else {
+                    // Dé-sélectionner l'ancien joueur à vendre
+                    const oldSelected = document.querySelector('#my-team-list .player-card.selected-sell');
+                    if (oldSelected) oldSelected.classList.remove('selected-sell');
+
+                    // Sélectionner le nouveau
+                    playerToSell = player;
+                    card.classList.add('selected-sell');
+                }
+                // Il faut potentiellement re-rendre le marché si le joueur vendu y était affiché
+                renderMarket(document.querySelector('#market-filters button.active').dataset.filter);
+                updateSummary(); // Mettre à jour le résumé et l'état du bouton
+            }
+
+            function handleBuyClick(player, card) {
+                 // Si on re-clique sur le joueur à acheter, on le désélectionne
+                if (playerToBuy && playerToBuy.id === player.id) {
+                    playerToBuy = null;
+                    card.classList.remove('selected-buy');
+                } else {
+                    // Dé-sélectionner l'ancien joueur à acheter
+                    const oldSelected = document.querySelector('#market-list .player-card.selected-buy');
+                    if (oldSelected) oldSelected.classList.remove('selected-buy');
+
+                    // Sélectionner le nouveau
+                    playerToBuy = player;
+                    card.classList.add('selected-buy');
+                 }
+                updateSummary(); // Mettre à jour le résumé et l'état du bouton
+            }
+
+            // Met à jour la carte de résumé et vérifie si le transfert est possible
+            function updateSummary() {
+                // Mettre à jour les noms
+                sellPlayerEl.textContent = playerToSell ? playerToSell.name : '--';
+                buyPlayerEl.textContent = playerToBuy ? playerToBuy.name : '--';
+
+                // Si les deux joueurs ne sont pas sélectionnés, désactiver le bouton
+                if (!playerToSell || !playerToBuy) {
+                    confirmButton.disabled = true;
+                    return;
+                }
+
+                // Vérification 1: Position
+                if (playerToSell.position !== playerToBuy.position) {
+                    confirmButton.disabled = true;
+                    // TODO: Afficher un message d'erreur plus clair à l'utilisateur
+                    console.error("Erreur: Les positions ne correspondent pas.");
+                    return;
+                }
+
+                // Vérification 2: Budget
+                const newBudget = myBudget + playerToSell.price - playerToBuy.price;
+                if (newBudget < 0) {
+                    confirmButton.disabled = true;
+                     // TODO: Afficher un message d'erreur plus clair à l'utilisateur
+                    console.error("Erreur: Budget insuffisant.");
+                    return;
+                }
+
+                // Si tout est OK, activer le bouton
+                confirmButton.disabled = false;
+            }
+            
+            // Logique de confirmation finale
+            function confirmTransfer() {
+                if (confirmButton.disabled) return; // Sécurité supplémentaire
+
+                // Calculer le nouveau budget
+                const newBudget = myBudget + playerToSell.price - playerToBuy.price;
+
+                // Remplacer le joueur dans les listes de sauvegarde
+                let starterFound = false;
+                myStarters = myStarters.map(player => {
+                    if (player.id === playerToSell.id) {
+                        starterFound = true;
+                        return playerToBuy; // Remplacer
+                    }
+                    return player;
+                });
+                
+                // Si pas trouvé dans les titulaires, chercher dans les remplaçants
+                if (!starterFound) {
+                    mySubs = mySubs.map(player => {
+                        if (player.id === playerToSell.id) {
+                            return playerToBuy; // Remplacer
+                        }
+                        return player;
+                    });
+                }
+                
+                // Mettre à jour le localStorage
+                localStorage.setItem('myStarters', JSON.stringify(myStarters));
+                localStorage.setItem('mySubs', JSON.stringify(mySubs));
+                localStorage.setItem('myBudget', JSON.stringify(newBudget));
+
+                // Recharger la page pour voir les changements
+                alert(`Transfert réussi ! Nouveau solde : ${formatCurrency(newBudget)}`);
+                location.reload(); // Recharge la page
+            }
+
+            // --- 4. INITIALISATION ET ÉCOUTEURS ---
+
+            // Écouteurs pour les filtres
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    document.querySelector('#market-filters button.active').classList.remove('active');
+                    button.classList.add('active');
+                    renderMarket(button.dataset.filter);
+                });
+            });
+            
+            // Écouteur pour le bouton de confirmation
+            confirmButton.addEventListener('click', confirmTransfer);
+
+            // Rendu initial de la page
+            balanceEl.textContent = formatCurrency(myBudget);
+            mySquad = myStarters.concat(mySubs); // Recalculer mySquad au cas où
+            renderMyTeam();
+            renderMarket(); // Afficher le marché initial (Tous)
+        });
+    </script>
+</body>
+</html>
